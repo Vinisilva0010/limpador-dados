@@ -82,7 +82,7 @@ export default function Home() {
   const handleExportCsv = () => {
     if (!currentData) return;
     const csv = Papa.unparse(currentData);
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const blob = new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8;' });
     const link = document.createElement('a');
     const url = URL.createObjectURL(blob);
     link.setAttribute('href', url);
