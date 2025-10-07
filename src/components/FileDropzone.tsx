@@ -1,19 +1,37 @@
+
 "use client";
 
 import { UploadCloud } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 
+// Mock data to simulate a CSV file upload
+const mockData = [
+  { id: 1, product: 'Laptop', date: '2024-01-15', value: 1200, status: 'Completed' },
+  { id: 2, product: 'Mouse', date: '2024-01-16', value: 25, status: 'Completed' },
+  { id: 3, product: 'Keyboard', date: '2024-01-17', value: 75, status: 'Pending' },
+  { id: 1, product: 'Laptop', date: '2024-01-15', value: 1200, status: 'Completed' }, // Duplicate
+  { id: 4, product: 'Monitor', date: '2024-01-18', value: 300, status: 'Completed' },
+  { id: 5, product: 'Webcam', date: '2024-01-19', value: 50, status: 'Cancelled' },
+  { id: 2, product: 'Mouse', date: '2024-01-16', value: 25, status: 'Completed' }, // Duplicate
+  { id: 6, product: 'Headset', date: '2024-01-20', value: 100, status: 'Completed' },
+];
+const mockFileName = "relatorio_vendas.csv";
+
 type FileDropzoneProps = {
-  onFileDrop: () => void;
+  onDataLoaded: (data: any[], fileName: string) => void;
 };
 
-export function FileDropzone({ onFileDrop }: FileDropzoneProps) {
-  // For this static version, we just trigger the callback on click.
-  // A real implementation would use react-dropzone or similar.
+export function FileDropzone({ onDataLoaded }: FileDropzoneProps) {
+  const handleFileDrop = () => {
+    // In a real implementation, you would parse the dropped file here.
+    // For now, we just use the mock data.
+    onDataLoaded(mockData, mockFileName);
+  };
+
   return (
     <Card
       className="border-2 border-dashed border-border bg-card hover:border-primary/50 hover:bg-muted/50 transition-all duration-300 cursor-pointer shadow-lg"
-      onClick={onFileDrop}
+      onClick={handleFileDrop}
       role="button"
       aria-label="Upload a CSV file"
     >

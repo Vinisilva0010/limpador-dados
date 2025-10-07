@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -5,17 +6,37 @@ import { FileDropzone } from "@/components/FileDropzone";
 import { DataTable } from "@/components/DataTable";
 import { CleaningPanel } from "@/components/CleaningPanel";
 
-// Mock data for DataTable columns, as per the request
-const columns = [
-  { key: "id", header: "ID" },
-  { key: "product", header: "Produto" },
-  { key: "date", header: "Data Venda" },
-  { key: "value", header: "Valor" },
-  { key: "status", header: "Status" },
-];
-
 export default function Home() {
-  const [isFileUploaded, setIsFileUploaded] = useState(false);
+  const [originalData, setOriginalData] = useState<any[] | null>(null);
+  const [currentData, setCurrentData] = useState<any[] | null>(null);
+  const [columns, setColumns] = useState<{ key: string; header: string }[]>([]);
+  const [fileName, setFileName] = useState('');
+  const [actionHistory, setActionHistory] =useState<string[]>([]);
+
+  const handleDataLoaded = (parsedData: any[], name: string) => {
+    if (parsedData.length > 0) {
+      const firstRow = parsedData[0];
+      const generatedColumns = Object.keys(firstRow).map((key) => ({
+        key: key,
+        header: key.charAt(0).toUpperCase() + key.slice(1),
+      }));
+      setColumns(generatedColumns);
+    }
+    setOriginalData(parsedData);
+    setCurrentData(parsedData);
+    setFileName(name);
+    setActionHistory([]);
+  };
+
+  const handleRemoveDuplicates = () => {
+    if (!currentData) return;
+
+    const uniqueRowsAsStrings = new Set(currentData.map(row => JSON.stringify(row)));
+    const uniqueData = Array.from(uniqueRowsAsStrings).map(rowString => JSON.parse(rowString));
+
+    setCurrentData(uniqueData);
+    setActionHistory(prev => [...prev, 'Linhas duplicadas removidas']);
+  };
 
   return (
     <main className="min-h-screen bg-background text-foreground p-4 sm:p-6 lg:p-8">
@@ -26,8 +47,8 @@ export default function Home() {
           </h1>
         </header>
 
-        {!isFileUploaded ? (
-          <FileDropzone onFileDrop={() => setIsFileUploaded(true)} />
+        {!currentData ? (
+          <FileDropzone onDataLoaded={handleDataLoaded} />
         ) : (
           <div className="flex flex-col lg:flex-row gap-8">
             <div className="flex-grow">
@@ -35,16 +56,19 @@ export default function Home() {
                 <p className="text-sm text-muted-foreground">
                   Exibindo dados de:{" "}
                   <span className="font-semibold text-foreground">
-                    relatorio_vendas.csv
+                    {fileName}
                   </span>{" "}
-                  (Original: 100 linhas | Atual: 95 linhas)
+                  (Original: {originalData?.length} linhas | Atual: {currentData?.length} linhas)
                 </p>
-                <DataTable columns={columns} data={[]} />
+                <DataTable columns={columns} data={currentData} />
               </div>
             </div>
 
             <aside className="w-full lg:w-96 flex-shrink-0">
-              <CleaningPanel />
+              <CleaningPanel 
+                onRemoveDuplicates={handleRemoveDuplicates}
+                actionHistory={actionHistory}
+              />
             </aside>
           </div>
         )}
