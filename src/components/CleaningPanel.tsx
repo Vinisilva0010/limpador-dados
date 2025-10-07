@@ -6,10 +6,21 @@ import { Layers, CaseLower, Eraser, Replace, Download } from "lucide-react";
 
 interface CleaningPanelProps {
   onRemoveDuplicates: () => void;
+  onStandardize: () => void;
+  onFillEmpty: () => void;
+  onExport: () => void;
   actionHistory: string[];
+  hasData: boolean;
 }
 
-export function CleaningPanel({ onRemoveDuplicates, actionHistory }: CleaningPanelProps) {
+export function CleaningPanel({ 
+  onRemoveDuplicates, 
+  onStandardize,
+  onFillEmpty,
+  onExport,
+  actionHistory,
+  hasData 
+}: CleaningPanelProps) {
   return (
     <Card className="h-full">
       <CardHeader>
@@ -21,13 +32,13 @@ export function CleaningPanel({ onRemoveDuplicates, actionHistory }: CleaningPan
             <Layers className="mr-3 h-4 w-4 flex-shrink-0" />
             <span>Remover Linhas Duplicadas</span>
           </Button>
-          <Button variant="outline" className="w-full justify-start text-left h-auto py-3" disabled>
+          <Button variant="outline" className="w-full justify-start text-left h-auto py-3" onClick={onStandardize}>
             <CaseLower className="mr-3 h-4 w-4 flex-shrink-0" />
-            <span>Padronizar Texto (em breve)</span>
+            <span>Padronizar Texto</span>
           </Button>
-          <Button variant="outline" className="w-full justify-start text-left h-auto py-3" disabled>
+          <Button variant="outline" className="w-full justify-start text-left h-auto py-3" onClick={onFillEmpty}>
             <Eraser className="mr-3 h-4 w-4 flex-shrink-0" />
-            <span>Preencher Valores Vazios (em breve)</span>
+            <span>Preencher Valores Vazios</span>
           </Button>
           <Button variant="outline" className="w-full justify-start text-left h-auto py-3" disabled>
             <Replace className="mr-3 h-4 w-4 flex-shrink-0" />
@@ -56,9 +67,9 @@ export function CleaningPanel({ onRemoveDuplicates, actionHistory }: CleaningPan
         </div>
 
         <div className="mt-auto pt-6">
-          <Button className="w-full text-lg py-6" size="lg" disabled>
+          <Button className="w-full text-lg py-6" size="lg" disabled={!hasData} onClick={onExport}>
             <Download className="mr-2 h-5 w-5" />
-            Exportar CSV Limpo (em breve)
+            Exportar CSV Limpo
           </Button>
         </div>
       </CardContent>

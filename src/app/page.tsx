@@ -2,16 +2,33 @@
 "use client";
 
 import { useState } from "react";
+import Papa from 'papaparse';
 import { FileDropzone } from "@/components/FileDropzone";
 import { DataTable } from "@/components/DataTable";
 import { CleaningPanel } from "@/components/CleaningPanel";
+import CleaningActionModal from "@/components/CleaningActionModal";
+
+type ActionType = 'standardize' | 'fillEmpty';
 
 export default function Home() {
   const [originalData, setOriginalData] = useState<any[] | null>(null);
   const [currentData, setCurrentData] = useState<any[] | null>(null);
   const [columns, setColumns] = useState<{ key: string; header: string }[]>([]);
   const [fileName, setFileName] = useState('');
-  const [actionHistory, setActionHistory] =useState<string[]>([]);
+  const [actionHistory, setActionHistory] = useState<string[]>([]);
+  
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [activeAction, setActiveAction] = useState<ActionType | null>(null);
+
+  const openModal = (action: ActionType) => {
+    setActiveAction(action);
+    setIsModalOpen(true);
+  };
+
+  const closeModal = () => {
+    setIsModalOpen(false);
+    setActiveAction(null);
+  };
 
   const handleDataLoaded = (parsedData: any[], name: string) => {
     if (parsedData.length > 0) {
@@ -36,6 +53,44 @@ export default function Home() {
 
     setCurrentData(uniqueData);
     setActionHistory(prev => [...prev, 'Linhas duplicadas removidas']);
+  };
+
+  const handleStandardizeText = (column: string) => {
+    if (!currentData) return;
+    const newData = currentData.map(row => ({
+      ...row,
+      [column]: typeof row[column] === 'string' ? row[column].toLowerCase() : row[column],
+    }));
+    setCurrentData(newData);
+    setActionHistory(prev => [...prev, `Texto da coluna '${column}' padronizado para minúsculas`]);
+    closeModal();
+  };
+
+  const handleFillEmpty = (column: string, fillValue: string) => {
+    if (!currentData) return;
+    const newData = currentData.map(row => {
+      if (row[column] === null || row[column] === undefined || row[column] === '') {
+        return { ...row, [column]: fillValue };
+      }
+      return row;
+    });
+    setCurrentData(newData);
+    setActionHistory(prev => [...prev, `Valores vazios na coluna '${column}' preenchidos com '${fillValue}'`]);
+    closeModal();
+  };
+
+  const handleExportCsv = () => {
+    if (!currentData) return;
+    const csv = Papa.unparse(currentData);
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    link.setAttribute('href', url);
+    link.setAttribute('download', `dados_limpos_${fileName}`);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   };
 
   return (
@@ -67,12 +122,25 @@ export default function Home() {
             <aside className="w-full lg:w-96 flex-shrink-0">
               <CleaningPanel 
                 onRemoveDuplicates={handleRemoveDuplicates}
+                onStandardize={() => openModal('standardize')}
+                onFillEmpty={() => openModal('fillEmpty')}
+                onExport={handleExportCsv}
                 actionHistory={actionHistory}
+                hasData={!!currentData}
               />
             </aside>
           </div>
         )}
       </div>
+
+      <CleaningActionModal
+        isOpen={isModalOpen}
+        actionType={activeAction}
+        columns={columns.map(c => c.key)}
+        onClose={closeModal}
+        onConfirmStandardize={handleStandardizeText}
+        onConfirmFillEmpty={handleFillEmpty}
+      />
     </main>
   );
 }
